@@ -21,8 +21,7 @@ venv/
 # Pytest cache
 .pytest_cache/
 
-# Only Classwork1 and Classwork3 are tracked
-Classwork4/
+# Untracked classwork folders
 Classwork5/
 Classwork6/
 
