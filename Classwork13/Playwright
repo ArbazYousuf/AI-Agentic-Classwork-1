@@ -1,0 +1,122 @@
+mkdir week13_playwright
+cd week13_playwright
+
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+
+python -m pip install --upgrade pip
+pip install playwright
+python -m playwright install chromium
+
+from playwright.sync_api import sync_playwright
+
+
+def main():
+
+    with sync_playwright() as p:
+
+        browser = p.chromium.launch(
+            headless=False
+        )
+
+        page = browser.new_page()
+
+        page.goto(
+            "https://example.com",
+            wait_until="domcontentloaded"
+        )
+
+        print("Page title:", page.title())
+
+        print(
+            "Page heading:",
+            page.locator("h1").inner_text()
+        )
+
+        page.screenshot(
+            path="browser_screenshot.png"
+        )
+
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()
+
+python browser_demo.py
+
+from playwright.sync_api import sync_playwright
+
+
+def main():
+
+    with sync_playwright() as p:
+
+        browser = p.chromium.launch(
+            headless=False
+        )
+
+        page = browser.new_page()
+
+        page.set_content("""
+            <html>
+                <body>
+                    <h1>Student Query Form</h1>
+
+                    <input
+                        id="student_id"
+                        placeholder="Student ID"
+                    />
+
+                    <textarea
+                        id="query"
+                        placeholder="Enter your query"
+                    ></textarea>
+
+                    <button id="submit">
+                        Submit
+                    </button>
+
+                    <p id="result"></p>
+
+                    <script>
+                        document
+                        .getElementById("submit")
+                        .addEventListener("click", () => {
+
+                            const student =
+                                document.getElementById(
+                                    "student_id"
+                                ).value;
+
+                            document.getElementById(
+                                "result"
+                            ).innerText =
+                                "Submitted: " + student;
+                        });
+                    </script>
+                </body>
+            </html>
+        """)
+
+        page.locator("#student_id").fill("MSCS-001")
+
+        page.locator("#query").fill(
+            "I need help with course registration."
+        )
+
+        page.locator("#submit").click()
+
+        result = page.locator("#result").inner_text()
+
+        print("Result:", result)
+
+        assert "MSCS-001" in result
+
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()
+
+
